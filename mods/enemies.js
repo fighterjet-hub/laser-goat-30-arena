@@ -23,9 +23,9 @@ export const rivals = [
   {
     id: "rookie",
     look: "vanguard",
-    health: 0,
-    speed: 0,
-    damage: 0,
+    health: 100,
+    speed: 0.5,
+    damage: 15,
     size: 1,
     tint: "#ff5533",
     sightRange: 40,
@@ -40,18 +40,50 @@ export const rivals = [
 //  Make 3 to 6 waves. Think of a curve: easy start, harder end.
 //  The last wave needs more rivals than the first one.
 export const waves = [
-  { rival: "rookie", count: 0, delay: 0 },
-  { rival: "rookie", count: 0, delay: 0 },
-  { rival: "rookie", count: 0, delay: 0 },
+  { rival: "rookie", count: 2, delay: 0 },
+  { rival: "rookie", count: 5, delay: 0 },
+  { rival: "rookie", count: 8, delay: 0 },
 ];
 
 // reason = WHY these rivals and waves make a fun curve.
 // At least 5 words. Your teacher reads it.
-export const reason = "";
+export const reason = "So the waves are easier at first and gets harder and longer each waves it progresses.";
 
 // THINK · CODE · How does a rival decide what to do?
 //  Runs 4 times a second for every rival. Tell ChatGPT in words:
 //  "dodge when I am close", "run away when its health is low"…
 //  No order = the rival keeps its normal patrol → chase → attack.
 export function think(rival, player, api) {
+  // Let frozen rivals remain frozen.
+  if (rival.frozen) {
+    return;
+  }
+
+  // Keep normal behavior when the rival cannot see the player.
+  if (!rival.sees) {
+    rival.memory.dodgeTurn = false;
+    return;
+  }
+
+  // Alternate between dodging and normal actions when aimed at.
+  if (player.aimingAt === rival) {
+    if (!rival.memory.dodgeTurn) {
+      api.dodge(rival);
+      rival.memory.dodgeTurn = true;
+      return;
+    }
+
+    rival.memory.dodgeTurn = false;
+  } else {
+    rival.memory.dodgeTurn = false;
+  }
+
+  // Approach the player until within tag range.
+  if (rival.distance > rival.attackRange) {
+    api.moveToward(rival, player);
+  } else {
+    // Stop approaching and start tagging.
+    api.stop(rival);
+    api.shoot(rival);
+  }
 }
