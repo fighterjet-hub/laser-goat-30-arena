@@ -27,10 +27,10 @@
 // and goes on key 1.
 export const armory = {
   name: "Laser Rifle",
-  damage: 0,
-  rpm: 0,
-  magSize: 0,
-  reason: "",
+  damage: 50,
+  rpm: 480,
+  magSize: 25,
+  reason: "Laser Rifle can deal high damage with limited ammo magazine so the gun it's balanced",
 };
 
 // STEP 2 · Your own blaster, on key 4.
@@ -38,13 +38,13 @@ export const armory = {
 //  glow = the colour of its lasers, like "#00ffcc"
 //  Same number ranges and the same DPS rule as STEP 1.
 export const myBlaster = {
-  name: "",
+  name: "Plasma Rush",
   base: "smg",
-  damage: 0,
-  rpm: 0,
-  magSize: 0,
-  glow: "#ffffff",
-  reason: "",
+  damage: 20,
+  rpm: 900,
+  magSize: 60,
+  glow: "#9d4dff",
+  reason: "The reason I chose my plasma Rush because it can deal high damage but with limited magazine so it's balanced.",
 };
 
 // EXTRA (only if you finish early) · a twin on key 3: same DPS,
@@ -56,4 +56,20 @@ export const myBlaster = {
 //  "bounce to the next rival"… It writes the code inside onHit and
 //  gives you back this WHOLE file. The api it may use is in HOOKS.md.
 export function onHit(rival, shot, api, player) {
+  // Count consecutive hits on the same rival.
+  if (onHit.lastRival === rival) {
+    onHit.hitCount = onHit.hitCount + 1;
+  } else {
+    onHit.lastRival = rival;
+    onHit.hitCount = 1;
+  }
+
+  // Activate the freezing ability after three hits.
+  if (onHit.hitCount >= 3) {
+    api.freeze(rival, 1);
+    api.say("FREEZE", rival);
+
+    // Reset the counter.
+    onHit.hitCount = 0;
+  }
 }
